@@ -1,10 +1,16 @@
 using Calculator.Data;
+using Calculator.Messaging;
 using Microsoft.EntityFrameworkCore;
 
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllersWithViews();
+var kafkaSettings = builder.Configuration.GetSection("Kafka").Get<KafkaSettings>()
+    ?? throw new InvalidOperationException("Настройки Kafka не заданы.");
+builder.Services.AddSingleton(kafkaSettings);
+builder.Services.AddSingleton<CalculationProducer>();
+builder.Services.AddHostedService<CalculationConsumer>();
 
 builder.Services.AddDbContext<CalculatorDbContext>(options =>
     options.UseMySql(

@@ -6,6 +6,7 @@ namespace Calculator.Models
     public class Calculation
     {
         public int Id { get; set; }
+        public Guid? KafkaEventId { get; set; }
 
         public double FirstNumber { get; set; }
 

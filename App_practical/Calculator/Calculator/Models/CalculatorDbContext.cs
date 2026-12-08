@@ -12,5 +12,12 @@ namespace Calculator.Data
         }
 
         public DbSet<Calculation> Calculations => Set<Calculation>();
+
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            modelBuilder.Entity<Calculation>()
+                .HasIndex(calculation => calculation.KafkaEventId)
+                .IsUnique();
+        }
     }
 }

@@ -1,16 +1,20 @@
-﻿using Calculator.Data;
-using Calculator.Models;
+﻿using Calculator.Messaging;
+using Confluent.Kafka;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Calculator.Controllers
 {
     public class CalculatorController : Controller
     {
-        private readonly CalculatorDbContext _context;
+        private readonly CalculationProducer _producer;
+        private readonly ILogger<CalculatorController> _logger;
 
-        public CalculatorController(CalculatorDbContext context)
+        public CalculatorController(
+            CalculationProducer producer,
+            ILogger<CalculatorController> logger)
         {
-            _context = context;
+            _producer = producer;
+            _logger = logger;
         }
 
         [HttpGet]
@@ -24,11 +28,18 @@ namespace Calculator.Controllers
         public async Task<IActionResult> Calculate(
             double num1,
             double num2,
-            string operation)
+            string operation,
+            CancellationToken cancellationToken)
         {
             ViewBag.Num1 = num1;
             ViewBag.Num2 = num2;
             ViewBag.Operation = operation;
+
+            if (!ModelState.IsValid || !double.IsFinite(num1) || !double.IsFinite(num2))
+            {
+                ViewBag.Error = "Введите два конечных числа.";
+                return View("Index");
+            }
 
             double result;
 
@@ -61,19 +72,28 @@ namespace Calculator.Controllers
                     return View("Index");
             }
 
-            var calculation = new Calculation
+            if (!double.IsFinite(result))
             {
-                FirstNumber = num1,
-                SecondNumber = num2,
-                Operation = operation,
-                Result = result,
-                CreatedAt = DateTime.UtcNow
-            };
+                ViewBag.Error = "Результат выходит за допустимый диапазон.";
+                return View("Index");
+            }
 
-            _context.Calculations.Add(calculation);
-            await _context.SaveChangesAsync();
+            var calculation = new CalculationEvent(
+                Guid.NewGuid(), num1, num2, operation, result, DateTime.UtcNow);
+            try
+            {
+                await _producer.PublishAsync(calculation, cancellationToken);
+            }
+            catch (KafkaException exception)
+            {
+                _logger.LogWarning(exception, "Не подтверждена публикация расчёта {EventId}.", calculation.EventId);
+                Response.StatusCode = StatusCodes.Status503ServiceUnavailable;
+                ViewBag.Error = "Kafka не подтвердила отправку расчёта.";
+                return View("Index");
+            }
 
             ViewBag.Result = result;
+            ViewBag.EventId = calculation.EventId;
 
             return View("Index");
         }

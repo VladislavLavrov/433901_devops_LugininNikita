@@ -1,0 +1,4 @@
+services:
+  web:
+    ports:
+      - "5067:5006"

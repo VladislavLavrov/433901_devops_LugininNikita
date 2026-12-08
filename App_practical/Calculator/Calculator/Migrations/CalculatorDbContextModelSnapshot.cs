@@ -36,6 +36,9 @@ namespace Calculator.Migrations
                     b.Property<double>("FirstNumber")
                         .HasColumnType("double");
 
+                    b.Property<Guid?>("KafkaEventId")
+                        .HasColumnType("char(36)");
+
                     b.Property<string>("Operation")
                         .IsRequired()
                         .HasMaxLength(20)
@@ -48,6 +51,9 @@ namespace Calculator.Migrations
                         .HasColumnType("double");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("KafkaEventId")
+                        .IsUnique();
 
                     b.ToTable("Calculations");
                 });

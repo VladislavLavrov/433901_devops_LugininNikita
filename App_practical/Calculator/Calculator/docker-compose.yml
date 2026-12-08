@@ -1,22 +1,4 @@
 services:
-  mariadb:
-    image: mariadb:10.11
-    command: ["--innodb-buffer-pool-size=64M", "--max-connections=20"]
-    mem_limit: 256m
-    restart: unless-stopped
-    environment:
-      MARIADB_ROOT_PASSWORD: "${CALCULATOR_DB_ROOT_PASSWORD:?Set CALCULATOR_DB_ROOT_PASSWORD}"
-      MARIADB_DATABASE: calculator_db
-      MARIADB_USER: calculator_user
-      MARIADB_PASSWORD: "${CALCULATOR_DB_PASSWORD:?Set CALCULATOR_DB_PASSWORD}"
-    volumes:
-      - mariadb_data:/var/lib/mysql
-    healthcheck:
-      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
-      interval: 5s
-      timeout: 3s
-      retries: 20
-
   web:
     mem_limit: 256m
     build:
@@ -26,12 +8,18 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: Production
       ASPNETCORE_URLS: http://+:5006
-      ConnectionStrings__DefaultConnection: "Server=mariadb;Port=3306;Database=calculator_db;User=calculator_user;Password=${CALCULATOR_DB_PASSWORD:?Set CALCULATOR_DB_PASSWORD};"
-    ports:
-      - "5067:5006"
-    depends_on:
-      mariadb:
-        condition: service_healthy
+      ConnectionStrings__DefaultConnection: "Server=mariadb;Port=3306;Database=myWebCalculatorDb;User=luginin_pr3;Password=${CALCULATOR_DB_PASSWORD:?Set CALCULATOR_DB_PASSWORD};"
+      Kafka__BootstrapServers: kafka:9092
+      Kafka__Topic: luginin-433901-pr3-calculations
+      Kafka__ConsumerGroup: luginin-433901-pr3-mariadb
+    networks:
+      - database
+      - kafka
 
-volumes:
-  mariadb_data:
+networks:
+  database:
+    external: true
+    name: luginin-pr2_default
+  kafka:
+    external: true
+    name: kafkanet
