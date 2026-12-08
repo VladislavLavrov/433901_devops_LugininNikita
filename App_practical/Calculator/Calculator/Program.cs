@@ -1,11 +1,20 @@
 using Calculator.Data;
 using Calculator.Messaging;
 using Microsoft.EntityFrameworkCore;
+using OpenTelemetry.Metrics;
+using OpenTelemetry.Resources;
 
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllersWithViews();
+
+builder.Services.AddOpenTelemetry()
+    .ConfigureResource(resource => resource.AddService("luginin-433901-pr5-calculator"))
+    .WithMetrics(metrics => metrics
+        .AddAspNetCoreInstrumentation()
+        .AddRuntimeInstrumentation()
+        .AddPrometheusExporter());
 var kafkaSettings = builder.Configuration.GetSection("Kafka").Get<KafkaSettings>()
     ?? throw new InvalidOperationException("Настройки Kafka не заданы.");
 builder.Services.AddSingleton(kafkaSettings);
@@ -38,6 +47,8 @@ app.UseStaticFiles();
 app.UseRouting();
 
 app.UseAuthorization();
+
+app.MapPrometheusScrapingEndpoint();
 
 app.MapControllerRoute(
     name: "default",
