@@ -1,0 +1,30 @@
+pipeline {
+    agent any
+
+    options {
+        timestamps()
+        disableConcurrentBuilds()
+    }
+
+    triggers {
+        pollSCM('H/2 * * * *')
+    }
+
+    stages {
+        stage('Checkout') {
+            steps {
+                checkout scm
+            }
+        }
+
+        stage('Build calculator image') {
+            steps {
+                dir('App_practical/Calculator') {
+                    withEnv(['CALCULATOR_DB_PASSWORD=build-only']) {
+                        sh 'docker compose --project-name luginin-433901-pr4 build web'
+                    }
+                }
+            }
+        }
+    }
+}

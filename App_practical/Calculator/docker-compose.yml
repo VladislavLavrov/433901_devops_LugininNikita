@@ -1,0 +1,26 @@
+services:
+  web:
+    image: luginin-433901-pr4:latest
+    mem_limit: 256m
+    build:
+      context: ./Calculator
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: http://+:5006
+      ConnectionStrings__DefaultConnection: "Server=mariadb;Port=3306;Database=myWebCalculatorDb;User=luginin_pr3;Password=${CALCULATOR_DB_PASSWORD:?Set CALCULATOR_DB_PASSWORD};"
+      Kafka__BootstrapServers: kafka:9092
+      Kafka__Topic: luginin-433901-pr3-calculations
+      Kafka__ConsumerGroup: luginin-433901-pr3-mariadb
+    networks:
+      - database
+      - kafka
+
+networks:
+  database:
+    external: true
+    name: luginin-pr2_default
+  kafka:
+    external: true
+    name: kafkanet

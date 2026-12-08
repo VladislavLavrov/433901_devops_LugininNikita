@@ -13,6 +13,6 @@ public sealed record CalculationEvent(
         double.IsFinite(FirstNumber) &&
         double.IsFinite(SecondNumber) &&
         double.IsFinite(Result) &&
-        Operation is "add" or "subtract" or "multiply" or "divide" &&
+        Operation is "add" or "subtract" or "multiply" or "divide" or "power" &&
         (Operation != "divide" || SecondNumber != 0);
 }

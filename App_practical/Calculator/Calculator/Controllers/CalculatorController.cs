@@ -1,4 +1,4 @@
-﻿using Calculator.Messaging;
+using Calculator.Messaging;
 using Confluent.Kafka;
 using Microsoft.AspNetCore.Mvc;
 
@@ -65,6 +65,10 @@ namespace Calculator.Controllers
                     }
 
                     result = num1 / num2;
+                    break;
+
+                case "power":
+                    result = Math.Pow(num1, num2);
                     break;
 
                 default:

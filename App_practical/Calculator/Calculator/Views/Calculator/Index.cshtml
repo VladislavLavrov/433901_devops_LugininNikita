@@ -52,6 +52,10 @@
                             selected="@(ViewBag.Operation?.ToString() == "divide")">
                         Деление (÷)
                     </option>
+                    <option value="power"
+                            selected="@(ViewBag.Operation?.ToString() == "power")">
+                        Возведение в степень (xʸ)
+                    </option>
                 </select>
             </div>
 
@@ -90,7 +94,7 @@
         }
 
         <div class="calculation-hint">
-            Поддерживаются сложение, вычитание, умножение и деление
+            Поддерживаются сложение, вычитание, умножение, деление и возведение в степень
         </div>
 
     </div>
