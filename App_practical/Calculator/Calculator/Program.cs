@@ -9,7 +9,7 @@ builder.Services.AddControllersWithViews();
 builder.Services.AddDbContext<CalculatorDbContext>(options =>
     options.UseMySql(
         builder.Configuration.GetConnectionString("DefaultConnection"),
-        new MySqlServerVersion(new Version(10, 11, 0))));
+        new MariaDbServerVersion(new Version(10, 11, 0))));
 
 var app = builder.Build();
 

@@ -1,15 +1,14 @@
 services:
   mariadb:
     image: mariadb:10.11
-    container_name: calculator_mariadb
+    command: ["--innodb-buffer-pool-size=64M", "--max-connections=20"]
+    mem_limit: 256m
     restart: unless-stopped
     environment:
-      MARIADB_ROOT_PASSWORD: root_password_change_me
+      MARIADB_ROOT_PASSWORD: "${CALCULATOR_DB_ROOT_PASSWORD:?Set CALCULATOR_DB_ROOT_PASSWORD}"
       MARIADB_DATABASE: calculator_db
       MARIADB_USER: calculator_user
-      MARIADB_PASSWORD: calculator_password
-    ports:
-      - "3307:3306"
+      MARIADB_PASSWORD: "${CALCULATOR_DB_PASSWORD:?Set CALCULATOR_DB_PASSWORD}"
     volumes:
       - mariadb_data:/var/lib/mysql
     healthcheck:
@@ -19,15 +18,15 @@ services:
       retries: 20
 
   web:
+    mem_limit: 256m
     build:
       context: .
       dockerfile: Dockerfile
-    container_name: calculator_web
     restart: unless-stopped
     environment:
-      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_ENVIRONMENT: Production
       ASPNETCORE_URLS: http://+:5006
-      ConnectionStrings__DefaultConnection: "Server=mariadb;Port=3306;Database=calculator_db;User=calculator_user;Password=calculator_password;"
+      ConnectionStrings__DefaultConnection: "Server=mariadb;Port=3306;Database=calculator_db;User=calculator_user;Password=${CALCULATOR_DB_PASSWORD:?Set CALCULATOR_DB_PASSWORD};"
     ports:
       - "5067:5006"
     depends_on:

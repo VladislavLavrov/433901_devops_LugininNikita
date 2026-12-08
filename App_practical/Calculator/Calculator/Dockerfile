@@ -1,4 +1,4 @@
-﻿FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS base
+FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS base
 
 WORKDIR /app
 
@@ -10,11 +10,9 @@ WORKDIR /src
 
 RUN dotnet restore
 
-RUN dotnet build "./Calculator.csproj" -c Release -o /app/build
-
 FROM build AS publish
 
-RUN dotnet publish "./Calculator.csproj" -c Release -o /app/publish
+RUN dotnet publish "./Calculator.csproj" -c Release -o /app/publish --no-restore -m:1
 
 FROM base AS final
 
