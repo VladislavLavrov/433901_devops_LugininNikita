@@ -67,6 +67,16 @@ namespace Calculator.Controllers
                     result = num1 / num2;
                     break;
 
+                case "remainder":
+                    if (num2 == 0)
+                    {
+                        ViewBag.Error = "Нельзя вычислить остаток от деления на ноль.";
+                        return View("Index");
+                    }
+
+                    result = num1 % num2;
+                    break;
+
                 case "power":
                     result = Math.Pow(num1, num2);
                     break;
