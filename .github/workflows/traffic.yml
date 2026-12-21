@@ -1,0 +1,45 @@
+name: Traffic analyzer CI/CD
+on:
+  push:
+    branches: [homework-traffic]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compose:
+    name: Build, deploy and verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    defaults:
+      run:
+        working-directory: homework-traffic
+    env:
+      DB_PASSWORD: ci-ephemeral-database
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose build
+      - name: Deploy on an isolated runner
+        run: docker compose up --wait
+      - name: Verify the API and PostgreSQL
+        run: |
+          docker compose ps
+          python check.py
+          curl --fail --silent http://127.0.0.1:18067/analyses/1 -o analysis.json
+          docker compose exec -T db psql -U traffic -d traffic -c "SELECT id, result->>'packets' AS packets, jsonb_array_length(result->'alerts') AS alerts FROM analyses;"
+          docker compose restart app
+          curl --retry 8 --retry-all-errors --retry-delay 2 --fail --silent http://127.0.0.1:18067/analyses/1 -o after-restart.json
+          cmp analysis.json after-restart.json
+      - name: Package the verified image
+        run: docker save traffic-homework:1 | gzip > traffic-homework.tar.gz
+      - uses: actions/upload-artifact@v4
+        with:
+          name: traffic-homework
+          path: |
+            homework-traffic/traffic-homework.tar.gz
+            homework-traffic/analysis.json
+      - name: Logs and cleanup
+        if: always()
+        run: |
+          docker compose logs --no-color
+          docker compose down -v
+

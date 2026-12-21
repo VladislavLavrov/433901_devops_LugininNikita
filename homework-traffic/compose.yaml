@@ -1,0 +1,36 @@
+services:
+  app:
+    build: .
+    image: traffic-homework:1
+    mem_limit: 192m
+    environment:
+      DB_HOST: db
+      DB_PASSWORD: ${DB_PASSWORD:?Set a local DB password}
+    ports:
+      - "127.0.0.1:${TRAFFIC_PORT:-18067}:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 3s
+      timeout: 4s
+      retries: 20
+  db:
+    image: postgres:16-alpine
+    mem_limit: 160m
+    environment:
+      POSTGRES_DB: traffic
+      POSTGRES_USER: traffic
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set a local DB password}
+    volumes:
+      - traffic_data:/var/lib/postgresql/data
+      - ./db/init.sql:/docker-entrypoint-initdb.d/10-init.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "traffic", "-d", "traffic"]
+      interval: 3s
+      timeout: 4s
+      retries: 20
+volumes:
+  traffic_data:
+
