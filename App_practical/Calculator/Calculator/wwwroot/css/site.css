@@ -20,3 +20,15 @@ html {
 body {
   margin-bottom: 60px;
 }
+.calculator-card { max-width: 520px; margin: 2rem auto; color: #172f49; }
+.calculator-icon { display: none; }
+.calculator-card h1 { margin-bottom: 1.3rem; }
+.calculator-card .form-group { margin-bottom: 1rem; }
+.calculator-card label { margin-bottom: .35rem; font-weight: 500; }
+.calculate-button { background: #1654a3; color: white; border: 0; border-radius: .5rem; padding: .8rem; width: 100%; font-weight: 600; }
+.calculate-button:hover { background: #113d76; }
+.result-box, .error-box { margin-top: 1rem; padding: 1rem; border-radius: .5rem; overflow-wrap: anywhere; }
+.result-box { background: #e5f6ef; color: #095e45; }
+.result-value { font-size: 2rem; font-weight: 650; }
+.error-box { background: #ffedeb; color: #93241d; }
+.calculation-hint { margin-top: 1rem; color: #526379; font-size: .9rem; }
